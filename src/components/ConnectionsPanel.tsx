@@ -209,7 +209,7 @@ export function ConnectionsPanel({ onClose }: { onClose: () => void }) {
 
         {data && !data.composio.enabled && (
           <div className="rounded-2xl bg-raised px-4 py-4">
-            <p className="text-[14px] font-medium">Connect Slack, GitHub, Gmail and 1,000+ apps</p>
+            <p className="text-[14px] font-medium">Connect Slack, GitHub and 1,000+ apps</p>
             <p className="mt-1 text-[13px] leading-relaxed text-mute">
               Add <code className="rounded-md bg-raised-2 px-1 font-mono text-[12px]">COMPOSIO_API_KEY</code> to <code className="rounded-md bg-raised-2 px-1 font-mono text-[12px]">.env</code> and
               restart. Composio handles each app&apos;s sign-in, so you never paste app passwords here.

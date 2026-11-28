@@ -1,5 +1,5 @@
-// Connected apps through Composio: one key, OAuth handled by Composio, and
-// hundreds of apps (Slack, GitHub, Gmail, Notion…). This install is one
+// Connected apps through Composio: one key, sign-in handled by Composio, and
+// hundreds of apps (Slack, GitHub, Notion…). This install is one
 // Composio "user"; every bot shares its connected accounts, and each bot only
 // gets the apps you switch on for it.
 import { randomUUID } from "node:crypto";
@@ -10,7 +10,8 @@ import type { ComposioApp } from "@/lib/shared/types";
 import { getSetting, setSetting } from "./db";
 
 /** Shown first in the Connections panel; search finds the rest. */
-export const FEATURED_APPS = ["slack", "github", "gmail", "googlecalendar", "notion", "linear", "googledrive", "jira"];
+export const FEATURED_APPS = ["slack", "github", "googlecalendar", "notion", "linear", "googledrive", "jira"];
+const REMOVED_APP_SLUGS = new Set(["gmail"]);
 
 const g = globalThis as unknown as { __opencrewbotComposio?: { key: string; client: Composio<MastraProvider> } };
 
@@ -43,7 +44,7 @@ export async function listApps(search?: string): Promise<ComposioApp[]> {
   const c = requireClient();
   const session = await c.create(await userId(), { manageConnections: false });
   const result = await session.toolkits(search ? { search, limit: 20 } : { toolkits: FEATURED_APPS, limit: FEATURED_APPS.length });
-  const apps = result.items.map((t) => ({
+  const apps = result.items.filter((t) => !REMOVED_APP_SLUGS.has(t.slug.toLowerCase())).map((t) => ({
     slug: t.slug,
     name: t.name,
     logo: t.logo,
@@ -52,7 +53,7 @@ export async function listApps(search?: string): Promise<ComposioApp[]> {
   if (search) return apps;
   // Keep the featured order, then anything else already connected.
   const connected = await c.connectedAccounts.list({ userIds: [await userId()], statuses: ["ACTIVE"] });
-  const extra = connected.items.map((a) => a.toolkit.slug).filter((slug) => !FEATURED_APPS.includes(slug));
+  const extra = connected.items.map((a) => a.toolkit.slug).filter((slug) => !FEATURED_APPS.includes(slug) && !REMOVED_APP_SLUGS.has(slug.toLowerCase()));
   const extraApps = extra.length
     ? (await session.toolkits({ toolkits: [...new Set(extra)], limit: extra.length })).items.map((t) => ({
         slug: t.slug,
@@ -66,6 +67,7 @@ export async function listApps(search?: string): Promise<ComposioApp[]> {
 
 /** Start the sign-in flow for an app. Composio sends the person back to `callbackUrl`. */
 export async function connectApp(slug: string, callbackUrl: string): Promise<string> {
+  if (REMOVED_APP_SLUGS.has(slug.toLowerCase())) throw new Error("This app integration is unavailable.");
   const c = requireClient();
   const session = await c.create(await userId(), { manageConnections: false });
   const request = await session.authorize(slug, { callbackUrl });
@@ -84,6 +86,7 @@ export async function disconnectApp(slug: string): Promise<void> {
  * meta tools (search, then execute) instead of every action, which keeps the tool
  * list short enough for open models. */
 export async function composioTools(slugs: string[]): Promise<ToolsInput> {
+  slugs = slugs.filter((slug) => !REMOVED_APP_SLUGS.has(slug.toLowerCase()));
   const c = client();
   if (!c || slugs.length === 0) return {};
   const session = await c.create(await userId(), { toolkits: slugs, manageConnections: false });

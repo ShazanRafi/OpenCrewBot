@@ -1,7 +1,8 @@
 "use client";
 
 import clsx from "clsx";
-import { MoreHorizontal, PanelLeft, Pin, Plug, Plus, Search, Settings, X } from "lucide-react";
+import Link from "next/link";
+import { MoreHorizontal, PanelLeft, Pin, Plug, Plus, Search, Settings, Workflow, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/client/api";
 import { timeLabel } from "@/lib/client/format";
@@ -266,6 +267,12 @@ export function Sidebar() {
       <div className="flex flex-col items-center pt-1 pb-5">
         <Mascot color="#f4f4f4" size={60} />
         <span className="mt-2 text-[14px] font-medium">OpenCrewBot</span>
+      </div>
+      <div className="px-3 pb-3">
+        <Link href="/workforce" className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-raised px-3 py-2.5 text-sm text-neutral-300 transition-colors hover:bg-raised-2 hover:text-white">
+          <Workflow size={16} className="text-blue-300" />
+          AI Workforce
+        </Link>
       </div>
 
       {searching && (

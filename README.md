@@ -38,6 +38,8 @@ _Ask, search, answer, remember. Scout searches the web with Tavily, answers with
 
 OpenCrewBot treats AI as a messaging app. Every contact in the sidebar is a bot with its own persona, its own open-source model, its own tools and its own memory. Talk to one bot directly, or put several in a room and let them split the work.
 
+The **AI Workforce** workspace at `/workforce` adds a local FastAPI service built with LangChain and LangGraph for planning business requests, assigning specialist agents, running independent tasks concurrently, and saving run history. It is an incremental extension of this application; the original bot chat, rooms, and MIT license remain available.
+
 **A starting point, not a hosted product.** You run the app and bring your own keys. It's early: the [Features](#features) section says what's included and what has been verified so far.
 
 ### Bots
@@ -108,7 +110,7 @@ _Nothing happens until you choose. Staged example content._
 
 ### Connections
 
-Give bots access to Slack, GitHub, Gmail, Notion and the rest of your tools. Open **Connections** from the plug icon in the sidebar:
+Give bots access to Slack, GitHub, Notion and the rest of your tools. Open **Connections** from the plug icon in the sidebar:
 
 - **Apps via [Composio](https://composio.dev).** Click **Connect**, sign in on the app's own page, and come back. Composio handles each app's sign-in and tokens, with 1,000+ apps available through search.
 - **Your own MCP servers.** Add any remote MCP server by URL and token. There's a preset for GitHub's official server (`https://api.githubcopilot.com/mcp/`, with a personal access token). **Add and test** connects straight away and reports how many tools it offers.
@@ -127,7 +129,15 @@ All keys stay on the server. Without a Nebius key, bots run on a scripted mock m
 
 ## Get started
 
-Use **Node.js 22.13 or newer** (developed on 24) and **pnpm**:
+Use **Node.js 22.13 or newer** (developed on 24) and **pnpm**. On Windows PowerShell, if `pnpm` is not recognized, enable Corepack and install with it:
+
+```powershell
+corepack enable
+corepack pnpm install
+corepack pnpm dev
+```
+
+On macOS/Linux, or where pnpm is already on PATH:
 
 ```sh
 git clone https://github.com/Studio1-OSS/OpenCrewBot.git
@@ -139,6 +149,31 @@ pnpm dev
 
 Open **http://localhost:3000**. On first run OpenCrewBot creates three bots (Scout for research, Quill for writing, Atlas for planning) and a room called Studio.
 
+### Run the workforce service
+
+The workforce API is a separate local Python service. In another terminal, from the repository root, create and activate a virtual environment, install `requirements.txt`, copy `.env.example` to `.env`, fill in any optional integration/model keys, then start the API:
+
+```powershell
+py -3 -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000
+```
+
+On macOS or Linux, use `python3 -m venv .venv`, `source .venv/bin/activate`, and `uvicorn backend.app.main:app --host 127.0.0.1 --port 8000`. Start the Next.js app in a second terminal with `pnpm dev` (or, on Windows after install, `npm.cmd run dev`), then open **http://localhost:3000/workforce** or select **AI Workforce** from the sidebar. The API listens on loopback and allows browser requests from the local Next.js origins only.
+
+The saved workforce model is Google Gemini 3.5 Flash-Lite, configured through `GOOGLE_API_KEY`; Ollama is an optional local provider. Set `WORKFORCE_MOCK_MODE=true` to make the API default to explicitly labeled simulated runs; the workspace also has a per-run mock option. Mock runs do not provide real research, spreadsheet findings, or model-generated agent definitions. Workforce data is stored separately under `data/workforce/` (SQLite task history/checkpoints, Markdown memories, and uploaded CSV files); keep that directory private and back it up if needed.
+
+The full scope and current implementation limits are recorded in the [assignment status](docs/ASSESSMENT_STATUS.md), [architecture](docs/ARCHITECTURE.md), [assessment plan](docs/ASSESSMENT_PLAN.md), [feature audit](docs/FEATURE_AUDIT.md), [demonstration guide](docs/DEMO_GUIDE.md), [verification record](docs/VERIFICATION.md), [dependency/cost notes](docs/DEPENDENCIES_COSTS.md), and [license audit](docs/DEPENDENCY_LICENSE_AUDIT.md). The synthetic spreadsheet's calculated example is in [the demo analysis](docs/demos/synthetic_sales_analysis.md); it is fictional and must not be reported as MeetUniversity data.
+
+The workforce supports Google Gemini through `langchain-google-genai`. The project is configured for Gemini 3.5 Flash-Lite: `GOOGLE_API_KEY`, `WORKFORCE_LLM_PROVIDER=google-genai`, and `WORKFORCE_LLM_MODEL=gemini-3.5-flash-lite`. Restart the backend after changing these settings. The provider can also be selected in the Models tab. The original upstream chat remains on its existing runtime; Gemini currently powers the workforce service.
+
+### Checks and sample data
+
+Run backend tests with `.venv\Scripts\python.exe -m unittest discover -s tests -v`, frontend lint with `npm.cmd run lint`, and the optimized application build with `npm.cmd run build`. The CSV in `samples/` is explicitly synthetic demo data and must not be represented as company sales data.
+
+**Latest local check (November 28, 2026):** the homepage and `/workforce` returned HTTP 200, the workforce API health check passed, all 14 backend tests passed, and lint, the production build, and `pip check` passed. The API reports Gemini configured in live mode; this check did not make a fresh model request. See the [verification record](docs/VERIFICATION.md) for details.
+
 Add your keys to `.env`, then restart `pnpm dev`. Every key is optional:
 
 | Variable | What it turns on |
@@ -148,7 +183,7 @@ Add your keys to `.env`, then restart `pnpm dev`. Every key is optional:
 | `BROWSERBASE_API_KEY` | Cloud browsers for bots with the Browser tool. |
 | `BROWSERBASE_PROJECT_ID` | Optional. Inferred from the key when empty. |
 | `BROWSERBASE_SESSION_MINUTES` | Optional cap on one browser session (default 15). |
-| `COMPOSIO_API_KEY` | Connected apps (Slack, GitHub, Gmail, Notion and more) through [Composio](https://platform.composio.dev). |
+| `COMPOSIO_API_KEY` | Connected apps (Slack, GitHub, Notion and more) through [Composio](https://platform.composio.dev). |
 | `TYPESAFE_API_KEY` | Jev routing in Auto rooms. Without it, the room's lead answers. |
 | `JEV_MODEL` | Jev model id (default `jev-latest`). |
 | `OPENCREWBOT_DATA_DIR` | Where data lives (default `./data`). |

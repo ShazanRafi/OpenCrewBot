@@ -1,0 +1,13 @@
+sample_notice,lead_source,grade,product_line,contacted,counseling_booked,application_started,enrolled,revenue_inr
+SYNTHETIC DEMO ONLY,website,11,Aspirations,1,1,1,1,12000
+SYNTHETIC DEMO ONLY,school,11,Aspirations,1,1,1,0,0
+SYNTHETIC DEMO ONLY,referral,12,Study Abroad,1,1,1,1,85000
+SYNTHETIC DEMO ONLY,website,12,Study Abroad,1,1,0,0,0
+SYNTHETIC DEMO ONLY,school,10,School Partnerships,1,0,0,0,0
+SYNTHETIC DEMO ONLY,website,11,Aspirations,1,0,0,0,0
+SYNTHETIC DEMO ONLY,referral,11,Aspirations,1,1,1,1,15000
+SYNTHETIC DEMO ONLY,school,12,Study Abroad,1,1,0,0,0
+SYNTHETIC DEMO ONLY,website,12,Study Abroad,0,0,0,0,0
+SYNTHETIC DEMO ONLY,school,11,Aspirations,1,1,0,0,0
+SYNTHETIC DEMO ONLY,referral,12,Study Abroad,1,1,1,0,0
+SYNTHETIC DEMO ONLY,website,10,School Partnerships,1,0,0,0,0

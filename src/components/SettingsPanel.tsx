@@ -57,7 +57,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
             name="Composio"
             envVar="COMPOSIO_API_KEY"
             ok={Boolean(status?.keys.composio)}
-            what="Connected apps: Slack, GitHub, Gmail, Notion and 1,000+ more, with sign-in handled by Composio."
+            what="Connected apps: Slack, GitHub, Notion and 1,000+ more, with sign-in handled by Composio."
             href="https://platform.composio.dev"
           />
           <KeyRow

@@ -1,0 +1,26 @@
+# Upstream feature audit
+
+Audit basis: `Studio1-OSS/OpenCrewBot` main branch, inspected before extension. This is a source review, not a claim that third-party credentials or live services were available for verification.
+
+| Area | Present in upstream | Assessment gap / extension target |
+| --- | --- | --- |
+| Agents | Upstream bot configuration remains. Workforce API seeds eight roles, provides a natural-language agent factory, and supports editing saved definitions (persona, provider/model, skills, tools, permission, memory scope, and output format). | Generated agents should be reviewed; mock generation produces a draft. |
+| Chat and collaboration | Upstream Mastra rooms retain routing and bounded @mention hand-offs. Workforce seeds four editable rooms with persistent user/agent messages, launches room-scoped plans, assigns tasks only to room members, posts intermediate/final output, and provides dependency outputs plus room history to later workers. Single-agent direct chats are also persisted. | Work is bounded by a maximum six-task plan; agents do not independently add tasks. |
+| Storage and history | Existing chat storage remains. Workforce task/run/approval/audit/workflow records use SQLite and LangGraph uses a persistent SQLite checkpointer. Interrupted active runs are marked and can be resumed. | Recovery is application-level re-execution of unfinished work; there is no guaranteed exactly-once execution across process crashes. |
+| Memory | Existing per-bot `MEMORY.md` remains. Workforce Markdown supports agent, room, project, and user scopes with timestamped hash provenance and secret-like string redaction. | Workforce memory is editable through the dashboard/API, not automatically consolidated from every chat or room. |
+| Tools and skills | Upstream search, memory, browser, Composio, and MCP remain. Workforce exposes eight local Markdown skill instructions; agent tool grants are validated against the read-only GitHub, CSV, and web-search catalog and enforced when gathering evidence. | Skills supply prompt guidance and the workforce tools are bounded evidence readers; this is not a general dynamic tool-loading/runtime sandbox. |
+| Permissions | Upstream browser/MCP approvals remain. Workforce offers Ask First, Controlled Access, and Full Access values; Slack posts have explicit approval records and dispatch only after approval. Rejections are audited without calling the provider. | Task action classification is heuristic, and workforce task agents do not receive arbitrary write tools. Controlled Access currently has no configurable allow-list/quotas and external actions always require explicit approval. |
+| Integrations | Workforce has live-verified read-only GitHub, Slack `auth.test`, and Tavily Search integrations. Slack posts are approval-gated. Upstream Composio/MCP is preserved. | Composio/MCP execution is not counted as verified here. |
+| Models | Workforce supports Gemini through `langchain-google-genai`, as well as Ollama, OpenAI, and OpenAI-compatible endpoints. Agent-level provider/model selection and fallback are configurable. The saved default is `gemini-3.5-flash-lite`; two live business research runs completed. | Cost estimates require operator-entered per-million-token rates and are currently unpriced. The upstream chat app still uses its original Nebius/mock runtime. |
+| Scheduling | Persistent interval workflows can be created, paused/resumed, manually triggered through the dashboard or `POST /api/v1/workflows/{id}/run`, and executed by a background scheduler. Run history and workflow errors are stored. | Scheduler runs only while the API process is running; there is no timezone/cron editor, distributed locking, or missed-run catch-up policy. |
+| Business workflows | CSV upload is locally analyzed with pandas; GitHub repository metadata, README, and open issues can be inspected; task plans can combine this evidence with model output. | No supplied MeetUniversity sales data, verified competitor report, recording, or all seven complete business demonstrations. Research quality depends on live sources/model and user inputs. |
+| Interface | Existing bot workspace is retained. New `/workforce` dashboard exposes task runs, agent creation and editing, direct agent chat, editable collaboration rooms, memories, skills, approvals, integrations, models, workflows (including Run now), and history. | Shared identity and authorization for multiple remote users are not implemented. |
+| License and setup | Original MIT license and attribution are retained. Python API setup and optional environment variables are documented. | Review each dependency/model's current license before redistribution. Ollama/local compute has hardware/electricity costs; hosted model/search/integration costs depend on provider plan and use. No prices are asserted here. |
+
+## Status terminology used by this project
+
+- **Existing**: source code is present upstream.
+- **Implemented**: newly added code is present in this workspace.
+- **Live/configured**: requires valid credentials/service configuration and a successful runtime test.
+- **Mock**: deliberately simulated behavior used for local demonstrations; not represented as a live integration.
+- **Unverified**: the code path may exist, but no authenticated end-to-end test was run here.

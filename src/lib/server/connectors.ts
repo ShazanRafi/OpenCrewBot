@@ -33,7 +33,9 @@ export interface ConnectorToolset {
 const appName = (slug: string) => slug.charAt(0).toUpperCase() + slug.slice(1);
 
 export async function buildConnectorTools(bot: Bot, clientId: string): Promise<ConnectorToolset> {
-  const composioSlugs = bot.connections.filter((c) => c.startsWith("composio:")).map((c) => c.slice("composio:".length));
+  const composioSlugs = bot.connections
+    .filter((c) => c.startsWith("composio:") && c.slice("composio:".length).toLowerCase() !== "gmail")
+    .map((c) => c.slice("composio:".length));
   const mcpIds = bot.connections.filter((c) => c.startsWith("mcp:")).map((c) => c.slice("mcp:".length));
   const tools: ToolsInput = {};
   const capabilities: string[] = [];
