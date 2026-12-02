@@ -3,7 +3,7 @@ services:
     name: opencrewbot-web
     runtime: node
     plan: free
-    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm build
+    buildCommand: npm install --global pnpm@11.21.0 && pnpm install --frozen-lockfile && pnpm build
     startCommand: pnpm exec next start --hostname 0.0.0.0 --port $PORT
     healthCheckPath: /
     envVars:
