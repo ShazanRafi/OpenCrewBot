@@ -168,6 +168,19 @@ The full scope and current implementation limits are recorded in the [assignment
 
 The workforce supports Google Gemini through `langchain-google-genai`. The project is configured for Gemini 3.5 Flash-Lite: `GOOGLE_API_KEY`, `WORKFORCE_LLM_PROVIDER=google-genai`, and `WORKFORCE_LLM_MODEL=gemini-3.5-flash-lite`. Restart the backend after changing these settings. The provider can also be selected in the Models tab. The original upstream chat remains on its existing runtime; Gemini currently powers the workforce service.
 
+### Deploy to Render
+
+The repository includes a Render Blueprint, [`render.yaml`](./render.yaml), which creates a Next.js web service and a separate Workforce API web service. Push the repository to GitHub, then in Render choose **New → Blueprint**, select the repository, and apply the Blueprint.
+
+After Render creates the services, copy their public URLs from the dashboard and set:
+
+- On **opencrewbot-web**, set `OPENCREWBOT_ALLOWED_HOSTS` to the frontend hostname only (for example, `opencrewbot-web.onrender.com`, without `https://`). Set `NEXT_PUBLIC_WORKFORCE_API_URL` to the Workforce service URL (for example, `https://opencrewbot-workforce.onrender.com`, without `/api/v1`).
+- On **opencrewbot-workforce**, set `OPENCREWBOT_ALLOWED_ORIGINS` to the full frontend origin (for example, `https://opencrewbot-web.onrender.com`).
+
+Redeploy both services after setting these values. `NEXT_PUBLIC_WORKFORCE_API_URL` is included in the frontend bundle at build time, so changing it requires a new frontend build. The Blueprint starts Workforce in mock mode; add `GOOGLE_API_KEY` and configure a live model in the Workforce Models tab if you want real model responses. Add `NEBIUS_API_KEY` on the frontend to enable live models for the main chat; without it, the chat uses its mock model.
+
+This public setup has **no sign-in** and is intended only for a temporary assessment demo. Anyone with the URLs can use the app and its configured integrations. Render's free services use ephemeral storage and may sleep when idle, so chats, bots, memories, and Workforce history can be lost after a restart or redeploy. Do not use this setup for private or persistent data.
+
 ### Checks and sample data
 
 Run backend tests with `.venv\Scripts\python.exe -m unittest discover -s tests -v`, frontend lint with `npm.cmd run lint`, and the optimized application build with `npm.cmd run build`. The CSV in `samples/` is explicitly synthetic demo data and must not be represented as company sales data.
@@ -209,7 +222,7 @@ Bots, rooms and the chat transcript are stored in SQLite at `data/opencrewbot.db
 
 OpenCrewBot sends no telemetry of its own. Review the privacy policy and retention settings of each service you connect.
 
-It assumes one local owner and has no sign-in. To keep it that way, `pnpm dev` and `pnpm start` listen on `127.0.0.1` only, and the API refuses requests from other websites and requests addressed to any host but `localhost`. Don't expose it to the internet as-is.
+It assumes one owner and has no sign-in. Local `pnpm dev` and `pnpm start` listen on `127.0.0.1` only, and the API refuses requests from other websites and requests addressed to any host but `localhost`. The Render Blueprint is an explicitly public assessment setup, not suitable for private or production use.
 
 ## Features
 

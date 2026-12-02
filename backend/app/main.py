@@ -1,4 +1,5 @@
 import asyncio
+import os
 import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -77,9 +78,18 @@ app = FastAPI(
     description="Local LangGraph task-orchestration service for the OpenCrewBot application.",
     lifespan=lifespan,
 )
+allowed_origins = [
+    "http://127.0.0.1:3000",
+    "http://localhost:3000",
+    *(
+        origin.strip()
+        for origin in os.getenv("OPENCREWBOT_ALLOWED_ORIGINS", "").split(",")
+        if origin.strip()
+    ),
+]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://127.0.0.1:3000", "http://localhost:3000"],
+    allow_origins=allowed_origins,
     allow_credentials=False,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["Content-Type"],
